@@ -9,6 +9,7 @@ import { HistoryPage } from './pages/HistoryPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { GymProfilesPage } from './pages/GymProfilesPage'
 import { AccountPage } from './pages/AccountPage'
+import { NutritionPage } from './pages/NutritionPage'
 import { SyncStatusBadge } from './components/SyncStatusBadge'
 
 export function App() {
@@ -42,6 +43,7 @@ export function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/gyms" element={<GymProfilesPage />} />
             <Route path="/account" element={<AccountPage />} />
+            <Route path="/nutrition" element={<NutritionPage />} />
           </Routes>
         </main>
         <BottomNav />

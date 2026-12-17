@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom'
-import { Dumbbell, ListChecks, BookOpen, History, Settings } from 'lucide-react'
+import { Dumbbell, ListChecks, Utensils, History, Settings } from 'lucide-react'
 import { useAppStore } from '../store/useAppStore'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Workout', icon: Dumbbell },
   { to: '/routines', label: 'Rutinitas', icon: ListChecks },
-  { to: '/exercises', label: 'Latihan', icon: BookOpen },
+  { to: '/nutrition', label: 'Nutrisi', icon: Utensils },
   { to: '/history', label: 'Riwayat', icon: History },
   { to: '/settings', label: 'Pengaturan', icon: Settings },
 ]

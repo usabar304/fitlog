@@ -113,6 +113,10 @@ export type SyncEntityName =
   | 'exercises'
   | 'routines'
   | 'workoutSessions'
+  | 'foodItems'
+  | 'mealLogs'
+  | 'nutritionGoals'
+  | 'weightLogs'
 
 export interface SyncOutboxItem {
   id: string
@@ -128,4 +132,53 @@ export interface AppSettings {
   unit: WeightUnit
   activeGymId: string | null
   defaultRestSeconds: number
+}
+
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+export type BiologicalSex = 'male' | 'female'
+export type ActivityLevel =
+  | 'sedentary'
+  | 'light'
+  | 'moderate'
+  | 'active'
+  | 'very_active'
+export type DietGoalType = 'cut' | 'maintain' | 'lean_bulk' | 'bulk'
+
+export interface FoodItem extends BaseEntity {
+  name: string
+  servingLabel: string // e.g., "100g", "1 porsi", "1 scoop"
+  calories: number
+  protein: number
+  carbs: number
+  fat: number
+  isCustom: boolean
+}
+
+export interface MealLog extends BaseEntity {
+  date: string // YYYY-MM-DD
+  mealType: MealType
+  foodName: string
+  servings: number
+  calories: number
+  protein: number
+  carbs: number
+  fat: number
+}
+
+export interface NutritionGoal extends BaseEntity {
+  sex: BiologicalSex
+  age: number
+  heightCm: number
+  weightKg: number
+  activityLevel: ActivityLevel
+  goalType: DietGoalType
+  targetCalories: number
+  targetProtein: number
+  targetCarbs: number
+  targetFat: number
+}
+
+export interface WeightLog extends BaseEntity {
+  date: string // YYYY-MM-DD
+  weightKg: number
 }

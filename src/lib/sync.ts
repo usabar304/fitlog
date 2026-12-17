@@ -34,6 +34,10 @@ const TABLE_MAP: Record<SyncEntityName, string> = {
   exercises: 'exercises',
   routines: 'routines',
   workoutSessions: 'workout_sessions',
+  foodItems: 'food_items',
+  mealLogs: 'meal_logs',
+  nutritionGoals: 'nutrition_goals',
+  weightLogs: 'weight_logs',
 }
 
 function toRemoteRow(
