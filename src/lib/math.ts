@@ -127,3 +127,89 @@ export function formatDuration(seconds: number): string {
   const secs = Math.floor(seconds % 60)
   return `${mins}:${secs.toString().padStart(2, '0')}`
 }
+
+export interface PlateBreakdown {
+  plateKg: number
+  countPerSide: number
+}
+
+/**
+ * Calculates greedy plate combination per side for a target barbell weight.
+ */
+export function calculatePlatesPerSide(
+  targetWeightKg: number,
+  barbellKg = 20,
+  availablePlatesKg: number[] = [20, 15, 10, 5, 2.5, 1.25]
+): { perSide: PlateBreakdown[]; achievedKg: number; remainderKg: number } {
+  const perSideTarget = Math.max(0, (targetWeightKg - barbellKg) / 2)
+  const sortedPlates = [...availablePlatesKg]
+    .filter((p) => p > 0)
+    .sort((a, b) => b - a)
+
+  let remaining = perSideTarget
+  const perSide: PlateBreakdown[] = []
+
+  for (const plate of sortedPlates) {
+    if (remaining + 1e-6 >= plate) {
+      const count = Math.floor((remaining + 1e-6) / plate)
+      if (count > 0) {
+        perSide.push({ plateKg: plate, countPerSide: count })
+        remaining = Math.round((remaining - count * plate) * 100) / 100
+      }
+    }
+  }
+
+  const loadedPerSide = perSide.reduce(
+    (sum, p) => sum + p.plateKg * p.countPerSide,
+    0
+  )
+  const achievedKg = Math.round((barbellKg + loadedPerSide * 2) * 10) / 10
+  return {
+    perSide,
+    achievedKg,
+    remainderKg: Math.round(remaining * 2 * 10) / 10,
+  }
+}
+
+/**
+ * Generates 3 progressive warm-up sets (40%, 60%, 80%) for a working weight.
+ */
+export function generateWarmupSets(
+  workingWeightKg: number
+): { weightKg: number; reps: number; percent: number }[] {
+  if (workingWeightKg <= 0) return []
+  const roundTo2_5 = (w: number) => Math.max(2.5, Math.round(w / 2.5) * 2.5)
+  return [
+    { percent: 40, weightKg: roundTo2_5(workingWeightKg * 0.4), reps: 8 },
+    { percent: 60, weightKg: roundTo2_5(workingWeightKg * 0.6), reps: 5 },
+    { percent: 80, weightKg: roundTo2_5(workingWeightKg * 0.8), reps: 3 },
+  ]
+}
+
+/**
+ * Counts consecutive weeks (including current week) with at least 1 completed workout.
+ */
+export function calculateWeeklyStreak(sessions: WorkoutSession[]): number {
+  const completed = sessions.filter((s) => !s.deleted_at && s.status === 'completed')
+  if (completed.length === 0) return 0
+
+  const getWeekKey = (d: Date) => {
+    const date = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+    const day = date.getDay() || 7
+    date.setDate(date.getDate() + 4 - day)
+    const yearStart = new Date(date.getFullYear(), 0, 1)
+    const weekNo = Math.ceil(
+      ((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7
+    )
+    return `${date.getFullYear()}-W${weekNo}`
+  }
+
+  const weekSet = new Set(completed.map((s) => getWeekKey(new Date(s.startedAt))))
+  let streak = 0
+  const cursor = new Date()
+  while (weekSet.has(getWeekKey(cursor))) {
+    streak += 1
+    cursor.setDate(cursor.getDate() - 7)
+  }
+  return streak
+}

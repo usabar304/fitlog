@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { useAppStore } from './store/useAppStore'
 import { BottomNav } from './components/BottomNav'
+import { HomePage } from './pages/HomePage'
 import { WorkoutPage } from './pages/WorkoutPage'
 import { RoutinesPage } from './pages/RoutinesPage'
 import { ExercisesPage } from './pages/ExercisesPage'
@@ -36,7 +37,8 @@ export function App() {
         <main className="max-w-lg mx-auto px-4 pt-4">
           <SyncStatusBadge />
           <Routes>
-            <Route path="/" element={<WorkoutPage />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/workout" element={<WorkoutPage />} />
             <Route path="/routines" element={<RoutinesPage />} />
             <Route path="/exercises" element={<ExercisesPage />} />
             <Route path="/history" element={<HistoryPage />} />

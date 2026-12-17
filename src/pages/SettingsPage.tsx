@@ -7,10 +7,14 @@ import {
   MapPin,
   ShieldCheck,
   ChevronRight,
+  Disc,
+  Globe,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
 import { getAllActive, upsertEntity } from '../lib/db'
+import { PlateCalculatorModal } from '../components/PlateCalculatorModal'
+import { useTranslation } from '../lib/i18n'
 import type { Exercise, GymProfile, Routine, WorkoutSession } from '../types'
 
 interface BackupPayload {
@@ -23,9 +27,12 @@ interface BackupPayload {
 }
 
 export function SettingsPage() {
-  const { settings, isPersisted, setTheme, setUnit, refreshAll } = useAppStore()
+  const { settings, isPersisted, setTheme, setUnit, setLanguage, refreshAll } =
+    useAppStore()
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
+  const [plateCalcOpen, setPlateCalcOpen] = useState(false)
 
   const handleExportJSON = async () => {
     const [gymProfiles, exercises, routines, workoutSessions] =
@@ -137,7 +144,7 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <h1 className="text-xl font-bold">Pengaturan</h1>
+      <h1 className="text-xl font-bold">{t('settings_title')}</h1>
 
       {statusMsg && (
         <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-500 font-medium">
@@ -178,6 +185,56 @@ export function SettingsPage() {
           <ChevronRight className="w-4 h-4 text-neutral-400" />
         </Link>
 
+        <button
+          type="button"
+          onClick={() => setPlateCalcOpen(true)}
+          className="w-full flex items-center justify-between p-4 min-h-[52px] text-left"
+        >
+          <div className="flex items-center gap-3">
+            <Disc className="w-5 h-5 text-emerald-500" />
+            <div>
+              <div className="text-sm font-medium">
+                {t('settings_plate_calc')}
+              </div>
+              <div className="text-xs text-neutral-500">
+                Hitung kombinasi piring barbel per sisi
+              </div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-neutral-400" />
+        </button>
+
+        <div className="flex items-center justify-between p-4 min-h-[52px]">
+          <div className="flex items-center gap-3">
+            <Globe className="w-5 h-5 text-emerald-500" />
+            <div className="text-sm font-medium">{t('settings_language')}</div>
+          </div>
+          <div className="flex rounded-xl bg-neutral-100 dark:bg-neutral-800 p-1">
+            <button
+              type="button"
+              onClick={() => setLanguage('id')}
+              className={`px-3 py-1 rounded-lg text-xs font-medium ${
+                settings.language === 'id'
+                  ? 'bg-emerald-500 text-neutral-950'
+                  : 'text-neutral-500'
+              }`}
+            >
+              ID
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              className={`px-3 py-1 rounded-lg text-xs font-medium ${
+                settings.language === 'en'
+                  ? 'bg-emerald-500 text-neutral-950'
+                  : 'text-neutral-500'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+        </div>
+
         <div className="flex items-center justify-between p-4 min-h-[52px]">
           <div className="flex items-center gap-3">
             {settings.theme === 'dark' ? (
@@ -209,6 +266,56 @@ export function SettingsPage() {
               }`}
             >
               Terang
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setPlateCalcOpen(true)}
+          className="w-full flex items-center justify-between p-4 min-h-[52px] text-left"
+        >
+          <div className="flex items-center gap-3">
+            <Disc className="w-5 h-5 text-emerald-500" />
+            <div>
+              <div className="text-sm font-medium">
+                {t('settings_plate_calc')}
+              </div>
+              <div className="text-xs text-neutral-500">
+                Hitung kombinasi piring barbel per sisi
+              </div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-neutral-400" />
+        </button>
+
+        <div className="flex items-center justify-between p-4 min-h-[52px]">
+          <div className="flex items-center gap-3">
+            <Globe className="w-5 h-5 text-emerald-500" />
+            <div className="text-sm font-medium">{t('settings_language')}</div>
+          </div>
+          <div className="flex rounded-xl bg-neutral-100 dark:bg-neutral-800 p-1">
+            <button
+              type="button"
+              onClick={() => setLanguage('id')}
+              className={`px-3 py-1 rounded-lg text-xs font-medium ${
+                settings.language === 'id'
+                  ? 'bg-emerald-500 text-neutral-950'
+                  : 'text-neutral-500'
+              }`}
+            >
+              ID
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('en')}
+              className={`px-3 py-1 rounded-lg text-xs font-medium ${
+                settings.language === 'en'
+                  ? 'bg-emerald-500 text-neutral-950'
+                  : 'text-neutral-500'
+              }`}
+            >
+              EN
             </button>
           </div>
         </div>
@@ -291,6 +398,11 @@ export function SettingsPage() {
           <span>Import Backup JSON</span>
         </button>
       </div>
+
+      <PlateCalculatorModal
+        isOpen={plateCalcOpen}
+        onClose={() => setPlateCalcOpen(false)}
+      />
     </div>
   )
 }

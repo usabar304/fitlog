@@ -8,6 +8,7 @@ export interface BaseEntity {
 
 export type WeightUnit = 'kg' | 'lb'
 export type ThemeMode = 'dark' | 'light'
+export type Language = 'id' | 'en'
 
 export type GymType = 'home' | 'commercial' | 'hotel' | 'outdoor'
 
@@ -130,6 +131,7 @@ export interface SyncOutboxItem {
 export interface AppSettings {
   theme: ThemeMode
   unit: WeightUnit
+  language: Language
   activeGymId: string | null
   defaultRestSeconds: number
 }

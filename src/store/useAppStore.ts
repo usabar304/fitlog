@@ -11,6 +11,7 @@ import {
 import {
   calculateSessionVolume,
   estimate1RM,
+  generateWarmupSets,
   getExercisePRs,
   getPreviousSetsForExercise,
 } from '../lib/math'
@@ -28,6 +29,7 @@ import type {
   Exercise,
   FoodItem,
   GymProfile,
+  Language,
   MealLog,
   NutritionGoal,
   Routine,
@@ -50,6 +52,7 @@ function loadSettings(): AppSettings {
       return {
         theme: parsed.theme === 'light' ? 'light' : 'dark',
         unit: parsed.unit === 'lb' ? 'lb' : 'kg',
+        language: parsed.language === 'en' ? 'en' : 'id',
         activeGymId: parsed.activeGymId ?? null,
         defaultRestSeconds: parsed.defaultRestSeconds ?? 90,
       }
@@ -60,6 +63,7 @@ function loadSettings(): AppSettings {
   return {
     theme: 'dark',
     unit: 'kg',
+    language: 'id',
     activeGymId: null,
     defaultRestSeconds: 90,
   }
@@ -97,6 +101,7 @@ interface AppState {
   signOut: () => Promise<void>
   setTheme: (theme: ThemeMode) => void
   setUnit: (unit: WeightUnit) => void
+  setLanguage: (language: Language) => void
   setActiveGymId: (gymId: string | null) => void
 
   // Gym Profiles
@@ -119,6 +124,7 @@ interface AppState {
   replaceExerciseInWorkout: (workoutExerciseId: string, newExerciseId: string) => Promise<void>
   removeExerciseFromWorkout: (workoutExerciseId: string) => Promise<void>
   addSetToExercise: (workoutExerciseId: string) => Promise<void>
+  prependWarmupSets: (workoutExerciseId: string, workingWeightKg: number) => Promise<void>
   updateSet: (
     workoutExerciseId: string,
     setId: string,
@@ -309,6 +315,12 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setUnit: (unit) => {
     const next = { ...get().settings, unit }
+    saveSettings(next)
+    set({ settings: next })
+  },
+
+  setLanguage: (language) => {
+    const next = { ...get().settings, language }
     saveSettings(next)
     set({ settings: next })
   },
@@ -533,6 +545,37 @@ export const useAppStore = create<AppState>((set, get) => ({
       }
       return { ...ex, sets: [...ex.sets, newSet] }
     })
+    const updated = await upsertEntity('workoutSessions', {
+      ...current,
+      exercises: nextExercises,
+    })
+    set({ activeWorkout: updated })
+  },
+
+  prependWarmupSets: async (workoutExerciseId, workingWeightKg) => {
+    const current = get().activeWorkout
+    if (!current) return
+    const warmups = generateWarmupSets(workingWeightKg)
+    if (warmups.length === 0) return
+
+    const nextExercises = current.exercises.map((ex) => {
+      if (ex.id !== workoutExerciseId) return ex
+      const warmupWorkoutSets: WorkoutSet[] = warmups.map((w, idx) => ({
+        id: createId(),
+        setNumber: idx + 1,
+        type: 'warmup',
+        weight: w.weightKg,
+        reps: w.reps,
+        rpe: null,
+        completed: false,
+      }))
+      const combined = [...warmupWorkoutSets, ...ex.sets].map((s, i) => ({
+        ...s,
+        setNumber: i + 1,
+      }))
+      return { ...ex, sets: combined }
+    })
+
     const updated = await upsertEntity('workoutSessions', {
       ...current,
       exercises: nextExercises,

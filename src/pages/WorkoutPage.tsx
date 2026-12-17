@@ -10,6 +10,8 @@ import {
   MapPin,
   Sparkles,
   X,
+  Disc,
+  Flame,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
@@ -21,6 +23,7 @@ import {
   toKg,
 } from '../lib/math'
 import { ExercisePickerModal } from '../components/ExercisePickerModal'
+import { PlateCalculatorModal } from '../components/PlateCalculatorModal'
 import type { SetType } from '../types'
 
 const SET_TYPE_BADGE: Record<SetType, { label: string; cls: string }> = {
@@ -47,6 +50,7 @@ export function WorkoutPage() {
     replaceExerciseInWorkout,
     removeExerciseFromWorkout,
     addSetToExercise,
+    prependWarmupSets,
     updateSet,
     removeSet,
     finishWorkout,
@@ -61,6 +65,7 @@ export function WorkoutPage() {
     exerciseId: string
   } | null>(null)
   const [prBanner, setPrBanner] = useState<string | null>(null)
+  const [plateCalcOpen, setPlateCalcOpen] = useState(false)
 
   // Live workout duration
   useEffect(() => {
@@ -320,6 +325,29 @@ export function WorkoutPage() {
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
+                    onClick={() => {
+                      const workingW =
+                        wEx.sets.find((s) => s.type === 'normal' && s.weight > 0)
+                          ?.weight ??
+                        suggestedKg ??
+                        40
+                      void prependWarmupSets(wEx.id, workingW)
+                    }}
+                    className="p-2 rounded-lg text-neutral-400 hover:text-amber-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 min-w-[36px] min-h-[36px] flex items-center justify-center"
+                    title="Generate Warm-up Sets (40%, 60%, 80%)"
+                  >
+                    <Flame className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPlateCalcOpen(true)}
+                    className="p-2 rounded-lg text-neutral-400 hover:text-emerald-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 min-w-[36px] min-h-[36px] flex items-center justify-center"
+                    title="Kalkulator Piring Barbel"
+                  >
+                    <Disc className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() =>
                       setReplacingEx({
                         workoutExId: wEx.id,
@@ -528,6 +556,11 @@ export function WorkoutPage() {
             replaceExerciseInWorkout(replacingEx.workoutExId, newExId)
           }
         }}
+      />
+
+      <PlateCalculatorModal
+        isOpen={plateCalcOpen}
+        onClose={() => setPlateCalcOpen(false)}
       />
     </div>
   )
