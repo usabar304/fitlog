@@ -1,18 +1,40 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { useAppStore } from './store/useAppStore'
 import { BottomNav } from './components/BottomNav'
-import { HomePage } from './pages/HomePage'
-import { WorkoutPage } from './pages/WorkoutPage'
-import { RoutinesPage } from './pages/RoutinesPage'
-import { ExercisesPage } from './pages/ExercisesPage'
-import { HistoryPage } from './pages/HistoryPage'
-import { SettingsPage } from './pages/SettingsPage'
-import { GymProfilesPage } from './pages/GymProfilesPage'
-import { AccountPage } from './pages/AccountPage'
-import { NutritionPage } from './pages/NutritionPage'
-import { BodyPage } from './pages/BodyPage'
 import { SyncStatusBadge } from './components/SyncStatusBadge'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { HomePage } from './pages/HomePage'
+
+const WorkoutPage = lazy(() =>
+  import('./pages/WorkoutPage').then((m) => ({ default: m.WorkoutPage }))
+)
+const RoutinesPage = lazy(() =>
+  import('./pages/RoutinesPage').then((m) => ({ default: m.RoutinesPage }))
+)
+const ExercisesPage = lazy(() =>
+  import('./pages/ExercisesPage').then((m) => ({ default: m.ExercisesPage }))
+)
+const HistoryPage = lazy(() =>
+  import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage }))
+)
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
+)
+const GymProfilesPage = lazy(() =>
+  import('./pages/GymProfilesPage').then((m) => ({
+    default: m.GymProfilesPage,
+  }))
+)
+const AccountPage = lazy(() =>
+  import('./pages/AccountPage').then((m) => ({ default: m.AccountPage }))
+)
+const NutritionPage = lazy(() =>
+  import('./pages/NutritionPage').then((m) => ({ default: m.NutritionPage }))
+)
+const BodyPage = lazy(() =>
+  import('./pages/BodyPage').then((m) => ({ default: m.BodyPage }))
+)
 
 export function App() {
   const initialized = useAppStore((s) => s.initialized)
@@ -33,26 +55,36 @@ export function App() {
   }
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 transition-colors">
-        <main className="max-w-lg mx-auto px-4 pt-4">
-          <SyncStatusBadge />
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/workout" element={<WorkoutPage />} />
-            <Route path="/routines" element={<RoutinesPage />} />
-            <Route path="/exercises" element={<ExercisesPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/gyms" element={<GymProfilesPage />} />
-            <Route path="/account" element={<AccountPage />} />
-            <Route path="/nutrition" element={<NutritionPage />} />
-            <Route path="/body" element={<BodyPage />} />
-          </Routes>
-        </main>
-        <BottomNav />
-      </div>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 transition-colors">
+          <main className="max-w-lg mx-auto px-4 pt-4">
+            <SyncStatusBadge />
+            <Suspense
+              fallback={
+                <div className="py-12 text-center text-xs text-neutral-500 animate-pulse">
+                  Memuat halaman...
+                </div>
+              }
+            >
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/workout" element={<WorkoutPage />} />
+                <Route path="/routines" element={<RoutinesPage />} />
+                <Route path="/exercises" element={<ExercisesPage />} />
+                <Route path="/history" element={<HistoryPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/gyms" element={<GymProfilesPage />} />
+                <Route path="/account" element={<AccountPage />} />
+                <Route path="/nutrition" element={<NutritionPage />} />
+                <Route path="/body" element={<BodyPage />} />
+              </Routes>
+            </Suspense>
+          </main>
+          <BottomNav />
+        </div>
+      </BrowserRouter>
+    </ErrorBoundary>
   )
 }
 

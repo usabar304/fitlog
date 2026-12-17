@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Moon,
   Sun,
@@ -33,6 +33,23 @@ export function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
   const [plateCalcOpen, setPlateCalcOpen] = useState(false)
+  const [storageInfo, setStorageInfo] = useState<{
+    usageMb: string
+    quotaMb: string
+  } | null>(null)
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
+      navigator.storage
+        .estimate()
+        .then((est) => {
+          const usageMb = ((est.usage ?? 0) / (1024 * 1024)).toFixed(2)
+          const quotaMb = ((est.quota ?? 0) / (1024 * 1024)).toFixed(0)
+          setStorageInfo({ usageMb, quotaMb })
+        })
+        .catch(() => {})
+    }
+  }, [])
 
   const handleExportJSON = async () => {
     const [gymProfiles, exercises, routines, workoutSessions] =
@@ -397,6 +414,28 @@ export function SettingsPage() {
           <Upload className="w-4 h-4" />
           <span>Import Backup JSON</span>
         </button>
+      </div>
+
+      <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-4 space-y-2 text-xs">
+        <h2 className="text-sm font-semibold">Tentang / Status Sistem</h2>
+        <div className="flex justify-between text-neutral-500">
+          <span>Status Koneksi</span>
+          <strong className={navigator.onLine ? 'text-emerald-500' : 'text-amber-500'}>
+            {navigator.onLine ? 'Online' : 'Offline'}
+          </strong>
+        </div>
+        {storageInfo && (
+          <div className="flex justify-between text-neutral-500">
+            <span>Penyimpanan Lokal</span>
+            <strong>
+              {storageInfo.usageMb} MB / {storageInfo.quotaMb} MB
+            </strong>
+          </div>
+        )}
+        <div className="flex justify-between text-neutral-500">
+          <span>Versi Aplikasi</span>
+          <strong>FitLog v3.0 (Local-First PWA)</strong>
+        </div>
       </div>
 
       <PlateCalculatorModal
