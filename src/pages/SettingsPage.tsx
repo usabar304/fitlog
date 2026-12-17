@@ -52,6 +52,11 @@ export function SettingsPage() {
     a.download = `fitlog-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
+    try {
+      localStorage.setItem('fitlog-last-backup-at', new Date().toISOString())
+    } catch {
+      // ignore
+    }
     setStatusMsg('Backup JSON berhasil diunduh.')
   }
 
@@ -141,6 +146,22 @@ export function SettingsPage() {
       )}
 
       <div className="rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800">
+        <Link
+          to="/account"
+          className="flex items-center justify-between p-4 min-h-[52px]"
+        >
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="w-5 h-5 text-emerald-500" />
+            <div>
+              <div className="text-sm font-medium">Akun & Cloud Sync</div>
+              <div className="text-xs text-neutral-500">
+                Magic Link, Google Sign-In, status sinkronisasi
+              </div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-neutral-400" />
+        </Link>
+
         <Link
           to="/gyms"
           className="flex items-center justify-between p-4 min-h-[52px]"

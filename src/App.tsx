@@ -8,6 +8,8 @@ import { ExercisesPage } from './pages/ExercisesPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { GymProfilesPage } from './pages/GymProfilesPage'
+import { AccountPage } from './pages/AccountPage'
+import { SyncStatusBadge } from './components/SyncStatusBadge'
 
 export function App() {
   const initialized = useAppStore((s) => s.initialized)
@@ -31,6 +33,7 @@ export function App() {
     <BrowserRouter>
       <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 transition-colors">
         <main className="max-w-lg mx-auto px-4 pt-4">
+          <SyncStatusBadge />
           <Routes>
             <Route path="/" element={<WorkoutPage />} />
             <Route path="/routines" element={<RoutinesPage />} />
@@ -38,6 +41,7 @@ export function App() {
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/gyms" element={<GymProfilesPage />} />
+            <Route path="/account" element={<AccountPage />} />
           </Routes>
         </main>
         <BottomNav />

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { User } from '@supabase/supabase-js'
 import {
   createId,
   getAllActive,
@@ -14,6 +15,13 @@ import {
   getPreviousSetsForExercise,
 } from '../lib/math'
 import { seedInitialData } from '../lib/seed'
+import { supabase } from '../lib/supabase'
+import {
+  getLastSyncAt,
+  migrateLocalDataToUser,
+  pushOutbox,
+  syncWithCloud,
+} from '../lib/sync'
 import type {
   AppSettings,
   Exercise,
@@ -60,9 +68,14 @@ function saveSettings(settings: AppSettings) {
   }
 }
 
+export type SyncStatus = 'synced' | 'syncing' | 'offline'
+
 interface AppState {
   initialized: boolean
   isPersisted: boolean
+  user: User | null
+  syncStatus: SyncStatus
+  lastSyncAt: string | null
   settings: AppSettings
   gymProfiles: GymProfile[]
   exercises: Exercise[]
@@ -71,6 +84,8 @@ interface AppState {
   activeWorkout: WorkoutSession | null
 
   init: () => Promise<void>
+  triggerSync: () => Promise<void>
+  signOut: () => Promise<void>
   setTheme: (theme: ThemeMode) => void
   setUnit: (unit: WeightUnit) => void
   setActiveGymId: (gymId: string | null) => void
@@ -113,6 +128,9 @@ interface AppState {
 export const useAppStore = create<AppState>((set, get) => ({
   initialized: false,
   isPersisted: false,
+  user: null,
+  syncStatus: typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'synced',
+  lastSyncAt: getLastSyncAt(),
   settings: loadSettings(),
   gymProfiles: [],
   exercises: [],
@@ -137,7 +155,79 @@ export const useAppStore = create<AppState>((set, get) => ({
     const currentTheme = get().settings.theme
     document.documentElement.classList.toggle('dark', currentTheme === 'dark')
 
+    // Online/Offline listeners
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', () => {
+        set({ syncStatus: 'synced' })
+        void get().triggerSync()
+      })
+      window.addEventListener('offline', () => {
+        set({ syncStatus: 'offline' })
+      })
+    }
+
+    // Supabase Auth listener
+    if (supabase) {
+      const { data } = await supabase.auth.getSession()
+      const initialUser = data.session?.user ?? null
+      set({ user: initialUser })
+      if (initialUser && navigator.onLine) {
+        void (async () => {
+          set({ syncStatus: 'syncing' })
+          try {
+            await migrateLocalDataToUser(initialUser.id)
+            await get().refreshAll()
+            set({ syncStatus: 'synced', lastSyncAt: getLastSyncAt() })
+          } catch {
+            set({ syncStatus: navigator.onLine ? 'synced' : 'offline' })
+          }
+        })()
+      }
+
+      supabase.auth.onAuthStateChange((_event, session) => {
+        const nextUser = session?.user ?? null
+        const prevUser = get().user
+        set({ user: nextUser })
+        if (nextUser && nextUser.id !== prevUser?.id && navigator.onLine) {
+          void (async () => {
+            set({ syncStatus: 'syncing' })
+            try {
+              await migrateLocalDataToUser(nextUser.id)
+              await get().refreshAll()
+              set({ syncStatus: 'synced', lastSyncAt: getLastSyncAt() })
+            } catch {
+              set({ syncStatus: navigator.onLine ? 'synced' : 'offline' })
+            }
+          })()
+        }
+      })
+    }
+
     set({ initialized: true, isPersisted: persisted })
+  },
+
+  triggerSync: async () => {
+    const { user } = get()
+    if (!user || !supabase) return
+    if (!navigator.onLine) {
+      set({ syncStatus: 'offline' })
+      return
+    }
+    set({ syncStatus: 'syncing' })
+    try {
+      await syncWithCloud(user.id)
+      await get().refreshAll()
+      set({ syncStatus: 'synced', lastSyncAt: getLastSyncAt() })
+    } catch {
+      set({ syncStatus: navigator.onLine ? 'synced' : 'offline' })
+    }
+  },
+
+  signOut: async () => {
+    if (supabase) {
+      await supabase.auth.signOut()
+    }
+    set({ user: null })
   },
 
   refreshAll: async () => {
@@ -492,6 +582,16 @@ export const useAppStore = create<AppState>((set, get) => ({
       activeWorkout: null,
       sessions: [saved, ...state.sessions],
     }))
+    const user = get().user
+    if (user && navigator.onLine) {
+      set({ syncStatus: 'syncing' })
+      try {
+        await pushOutbox(user.id)
+        set({ syncStatus: 'synced', lastSyncAt: getLastSyncAt() })
+      } catch {
+        set({ syncStatus: navigator.onLine ? 'synced' : 'offline' })
+      }
+    }
   },
 
   discardWorkout: async () => {
