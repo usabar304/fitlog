@@ -1,11 +1,14 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb'
 import type {
   BaseEntity,
+  BodyMeasurement,
+  CardioSession,
   Exercise,
   FoodItem,
   GymProfile,
   MealLog,
   NutritionGoal,
+  ProgressPhoto,
   Routine,
   SyncEntityName,
   SyncOutboxItem,
@@ -14,7 +17,7 @@ import type {
 } from '../types'
 
 const DB_NAME = 'fitlog-db'
-const DB_VERSION = 2
+const DB_VERSION = 3
 
 interface FitLogDB extends DBSchema {
   gymProfiles: {
@@ -60,6 +63,21 @@ interface FitLogDB extends DBSchema {
   weightLogs: {
     key: string
     value: WeightLog
+    indexes: { 'by-updated': string; 'by-date': string }
+  }
+  bodyMeasurements: {
+    key: string
+    value: BodyMeasurement
+    indexes: { 'by-updated': string; 'by-date': string }
+  }
+  progressPhotos: {
+    key: string
+    value: ProgressPhoto
+    indexes: { 'by-updated': string; 'by-date': string }
+  }
+  cardioSessions: {
+    key: string
+    value: CardioSession
     indexes: { 'by-updated': string; 'by-date': string }
   }
 }
@@ -111,6 +129,25 @@ export function getDB(): Promise<IDBPDatabase<FitLogDB>> {
           })
           weightStore.createIndex('by-updated', 'updated_at')
           weightStore.createIndex('by-date', 'date')
+        }
+        if (oldVersion < 3) {
+          const bodyStore = db.createObjectStore('bodyMeasurements', {
+            keyPath: 'id',
+          })
+          bodyStore.createIndex('by-updated', 'updated_at')
+          bodyStore.createIndex('by-date', 'date')
+
+          const photoStore = db.createObjectStore('progressPhotos', {
+            keyPath: 'id',
+          })
+          photoStore.createIndex('by-updated', 'updated_at')
+          photoStore.createIndex('by-date', 'date')
+
+          const cardioStore = db.createObjectStore('cardioSessions', {
+            keyPath: 'id',
+          })
+          cardioStore.createIndex('by-updated', 'updated_at')
+          cardioStore.createIndex('by-date', 'date')
         }
       },
     })

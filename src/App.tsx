@@ -11,6 +11,7 @@ import { SettingsPage } from './pages/SettingsPage'
 import { GymProfilesPage } from './pages/GymProfilesPage'
 import { AccountPage } from './pages/AccountPage'
 import { NutritionPage } from './pages/NutritionPage'
+import { BodyPage } from './pages/BodyPage'
 import { SyncStatusBadge } from './components/SyncStatusBadge'
 
 export function App() {
@@ -46,6 +47,7 @@ export function App() {
             <Route path="/gyms" element={<GymProfilesPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/nutrition" element={<NutritionPage />} />
+            <Route path="/body" element={<BodyPage />} />
           </Routes>
         </main>
         <BottomNav />

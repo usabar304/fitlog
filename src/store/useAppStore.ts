@@ -26,12 +26,15 @@ import {
 } from '../lib/sync'
 import type {
   AppSettings,
+  BodyMeasurement,
+  CardioSession,
   Exercise,
   FoodItem,
   GymProfile,
   Language,
   MealLog,
   NutritionGoal,
+  ProgressPhoto,
   Routine,
   SetType,
   ThemeMode,
@@ -95,6 +98,9 @@ interface AppState {
   mealLogs: MealLog[]
   nutritionGoal: NutritionGoal | null
   weightLogs: WeightLog[]
+  bodyMeasurements: BodyMeasurement[]
+  progressPhotos: ProgressPhoto[]
+  cardioSessions: CardioSession[]
 
   init: () => Promise<void>
   triggerSync: () => Promise<void>
@@ -146,6 +152,14 @@ interface AppState {
   saveNutritionGoal: (goal: NutritionGoal) => Promise<void>
   addWeightLog: (log: WeightLog) => Promise<void>
   deleteWeightLog: (id: string) => Promise<void>
+
+  // Body, Photos & Cardio
+  addBodyMeasurement: (m: BodyMeasurement) => Promise<void>
+  deleteBodyMeasurement: (id: string) => Promise<void>
+  addProgressPhoto: (p: ProgressPhoto) => Promise<void>
+  deleteProgressPhoto: (id: string) => Promise<void>
+  addCardioSession: (c: CardioSession) => Promise<void>
+  deleteCardioSession: (id: string) => Promise<void>
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -164,6 +178,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   mealLogs: [],
   nutritionGoal: null,
   weightLogs: [],
+  bodyMeasurements: [],
+  progressPhotos: [],
+  cardioSessions: [],
 
   init: async () => {
     if (get().initialized) return
@@ -268,6 +285,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       mealLogs,
       nutritionGoals,
       weightLogs,
+      bodyMeasurements,
+      progressPhotos,
+      cardioSessions,
     ] = await Promise.all([
       getAllActive<GymProfile>('gymProfiles'),
       getAllActive<Exercise>('exercises'),
@@ -277,6 +297,9 @@ export const useAppStore = create<AppState>((set, get) => ({
       getAllActive<MealLog>('mealLogs'),
       getAllActive<NutritionGoal>('nutritionGoals'),
       getAllActive<WeightLog>('weightLogs'),
+      getAllActive<BodyMeasurement>('bodyMeasurements'),
+      getAllActive<ProgressPhoto>('progressPhotos'),
+      getAllActive<CardioSession>('cardioSessions'),
     ])
 
     const activeWorkout =
@@ -303,6 +326,15 @@ export const useAppStore = create<AppState>((set, get) => ({
       mealLogs,
       nutritionGoal: sortedGoals[0] ?? null,
       weightLogs: [...weightLogs].sort((a, b) => b.date.localeCompare(a.date)),
+      bodyMeasurements: [...bodyMeasurements].sort((a, b) =>
+        b.date.localeCompare(a.date)
+      ),
+      progressPhotos: [...progressPhotos].sort((a, b) =>
+        b.date.localeCompare(a.date)
+      ),
+      cardioSessions: [...cardioSessions].sort((a, b) =>
+        b.date.localeCompare(a.date)
+      ),
     })
   },
 
@@ -742,6 +774,55 @@ export const useAppStore = create<AppState>((set, get) => ({
     await softDeleteEntity<WeightLog>('weightLogs', id)
     set((state) => ({
       weightLogs: state.weightLogs.filter((w) => w.id !== id),
+    }))
+  },
+
+  addBodyMeasurement: async (m) => {
+    const saved = await upsertEntity('bodyMeasurements', m)
+    set((state) => ({
+      bodyMeasurements: [saved, ...state.bodyMeasurements].sort((a, b) =>
+        b.date.localeCompare(a.date)
+      ),
+    }))
+  },
+
+  deleteBodyMeasurement: async (id) => {
+    await softDeleteEntity<BodyMeasurement>('bodyMeasurements', id)
+    set((state) => ({
+      bodyMeasurements: state.bodyMeasurements.filter((x) => x.id !== id),
+    }))
+  },
+
+  addProgressPhoto: async (p) => {
+    // Stored locally by default (enqueueSync = false) per privacy rules
+    const saved = await upsertEntity('progressPhotos', p, false)
+    set((state) => ({
+      progressPhotos: [saved, ...state.progressPhotos].sort((a, b) =>
+        b.date.localeCompare(a.date)
+      ),
+    }))
+  },
+
+  deleteProgressPhoto: async (id) => {
+    await softDeleteEntity<ProgressPhoto>('progressPhotos', id)
+    set((state) => ({
+      progressPhotos: state.progressPhotos.filter((x) => x.id !== id),
+    }))
+  },
+
+  addCardioSession: async (c) => {
+    const saved = await upsertEntity('cardioSessions', c)
+    set((state) => ({
+      cardioSessions: [saved, ...state.cardioSessions].sort((a, b) =>
+        b.date.localeCompare(a.date)
+      ),
+    }))
+  },
+
+  deleteCardioSession: async (id) => {
+    await softDeleteEntity<CardioSession>('cardioSessions', id)
+    set((state) => ({
+      cardioSessions: state.cardioSessions.filter((x) => x.id !== id),
     }))
   },
 }))

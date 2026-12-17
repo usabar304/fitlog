@@ -1,14 +1,16 @@
 import { useMemo } from 'react'
-import { Play, Utensils, Flame, Calendar, Dumbbell } from 'lucide-react'
+import { Play, Utensils, Flame, Calendar, Dumbbell, HeartPulse, ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
 import { calculateWeeklyStreak, formatWeight } from '../lib/math'
 import { useTranslation } from '../lib/i18n'
+import { MuscleHeatmap } from '../components/MuscleHeatmap'
 
 export function HomePage() {
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { sessions, mealLogs, nutritionGoal, settings } = useAppStore()
+  const { sessions, mealLogs, nutritionGoal, cardioSessions, settings } =
+    useAppStore()
 
   const today = new Date().toISOString().slice(0, 10)
   const weeklyStreak = useMemo(
@@ -124,6 +126,27 @@ export function HomePage() {
           </p>
         )}
       </div>
+
+      {/* Muscle Heatmap */}
+      <MuscleHeatmap />
+
+      {/* Body, Photos & Cardio Shortcut */}
+      <button
+        type="button"
+        onClick={() => navigate('/body')}
+        className="w-full p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-center justify-between min-h-[56px]"
+      >
+        <div className="flex items-center gap-3 text-left">
+          <HeartPulse className="w-5 h-5 text-emerald-500" />
+          <div>
+            <div className="text-sm font-semibold">Tubuh, Foto & Cardio</div>
+            <div className="text-xs text-neutral-500">
+              {cardioSessions.length} sesi cardio tercatat
+            </div>
+          </div>
+        </div>
+        <ChevronRight className="w-4 h-4 text-neutral-400" />
+      </button>
     </div>
   )
 }

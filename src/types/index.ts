@@ -118,6 +118,9 @@ export type SyncEntityName =
   | 'mealLogs'
   | 'nutritionGoals'
   | 'weightLogs'
+  | 'bodyMeasurements'
+  | 'progressPhotos'
+  | 'cardioSessions'
 
 export interface SyncOutboxItem {
   id: string
@@ -183,4 +186,34 @@ export interface NutritionGoal extends BaseEntity {
 export interface WeightLog extends BaseEntity {
   date: string // YYYY-MM-DD
   weightKg: number
+}
+
+export interface BodyMeasurement extends BaseEntity {
+  date: string // YYYY-MM-DD
+  chestCm?: number | null
+  waistCm?: number | null
+  hipsCm?: number | null
+  armsCm?: number | null
+  thighsCm?: number | null
+  shouldersCm?: number | null
+}
+
+export type PhotoAngle = 'front' | 'side' | 'back'
+
+export interface ProgressPhoto extends BaseEntity {
+  date: string // YYYY-MM-DD
+  angle: PhotoAngle
+  dataUrl: string // compressed JPEG base64
+  notes?: string
+}
+
+export type CardioType = 'running' | 'cycling' | 'walking' | 'hiit' | 'rowing' | 'swimming'
+
+export interface CardioSession extends BaseEntity {
+  date: string // YYYY-MM-DD
+  type: CardioType
+  durationMinutes: number
+  distanceKm?: number | null
+  caloriesBurned: number
+  notes?: string
 }

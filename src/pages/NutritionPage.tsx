@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Trash2, Search, X, Scale, Calculator, Utensils } from 'lucide-react'
+import { Plus, Trash2, Search, X, Scale, Calculator, Utensils, ScanBarcode } from 'lucide-react'
 import {
   ResponsiveContainer,
   LineChart,
@@ -56,6 +56,8 @@ export function NutritionPage() {
   const [foodQuery, setFoodQuery] = useState('')
   const [quickCals, setQuickCals] = useState('')
   const [customMode, setCustomMode] = useState(false)
+  const [barcodeInput, setBarcodeInput] = useState('')
+  const [barcodeStatus, setBarcodeStatus] = useState<string | null>(null)
   const [customFood, setCustomFood] = useState({
     name: '',
     servingLabel: '1 porsi',
@@ -179,6 +181,57 @@ export function NutritionPage() {
     })
     setQuickCals('')
     setAddingMealType(null)
+  }
+
+  const handleBarcodeLookup = async () => {
+    const code = barcodeInput.trim()
+    if (!code) return
+    if (!navigator.onLine) {
+      setBarcodeStatus('Offline: gunakan Tambah Custom untuk input manual.')
+      setCustomMode(true)
+      return
+    }
+    setBarcodeStatus('Mencari di Open Food Facts...')
+    try {
+      const res = await fetch(
+        `https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(code)}.json`
+      )
+      const data = (await res.json()) as {
+        status?: number
+        product?: {
+          product_name?: string
+          nutriments?: Record<string, number>
+        }
+      }
+      if (data.status === 1 && data.product) {
+        const n = data.product.nutriments ?? {}
+        const ts = nowISO()
+        const item: FoodItem = {
+          id: createId(),
+          user_id: null,
+          created_at: ts,
+          updated_at: ts,
+          deleted_at: null,
+          name: data.product.product_name || `Produk ${code}`,
+          servingLabel: '100g',
+          calories: Math.round(n['energy-kcal_100g'] ?? 0),
+          protein: Math.round((n.proteins_100g ?? 0) * 10) / 10,
+          carbs: Math.round((n.carbohydrates_100g ?? 0) * 10) / 10,
+          fat: Math.round((n.fat_100g ?? 0) * 10) / 10,
+          isCustom: true,
+        }
+        await addFoodItem(item)
+        await handleLogFood(item)
+        setBarcodeInput('')
+        setBarcodeStatus(null)
+      } else {
+        setBarcodeStatus('Produk tidak ditemukan. Silakan tambah manual.')
+        setCustomMode(true)
+      }
+    } catch {
+      setBarcodeStatus('Gagal menghubungi Open Food Facts. Gunakan input manual.')
+      setCustomMode(true)
+    }
   }
 
   const handleSaveCustomFood = async () => {
@@ -639,6 +692,28 @@ export function NutritionPage() {
             </div>
 
             <div className="p-4 space-y-3 border-b border-neutral-200 dark:border-neutral-800">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={barcodeInput}
+                  onChange={(e) => setBarcodeInput(e.target.value)}
+                  placeholder="Scan / ketik barcode (Open Food Facts)..."
+                  className="flex-1 px-3 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={handleBarcodeLookup}
+                  className="flex items-center gap-1 px-3 py-2 rounded-xl bg-neutral-800 text-neutral-100 font-semibold text-xs"
+                >
+                  <ScanBarcode className="w-3.5 h-3.5" />
+                  <span>Cari</span>
+                </button>
+              </div>
+              {barcodeStatus && (
+                <p className="text-[11px] text-amber-500">{barcodeStatus}</p>
+              )}
+
               <div className="flex gap-2">
                 <input
                   type="number"
