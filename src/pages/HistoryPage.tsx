@@ -167,7 +167,7 @@ export function HistoryPage() {
                           {completedSets.length}×{' '}
                           {exerciseMap.get(ex.exerciseId) ?? 'Latihan'}
                         </span>
-                        <span className="shrink-0 font-mono">
+                        <span className="shrink-0 font-mono tabular-nums">
                           {completedSets.length > 0
                             ? `${formatWeight(
                                 Math.max(...completedSets.map((c) => c.weight)),

@@ -208,12 +208,12 @@ export function WorkoutPage() {
 
         <div className="flex items-center justify-between text-xs text-neutral-500">
           <div className="flex items-center gap-3">
-            <span className="font-mono font-semibold text-emerald-500">
+            <span className="font-mono tabular-nums font-semibold text-emerald-500">
               {formatDuration(elapsedSec)}
             </span>
             <span>
               Volume:{' '}
-              <strong className="text-neutral-900 dark:text-neutral-100">
+              <strong className="tabular-nums text-neutral-900 dark:text-neutral-100">
                 {formatWeight(activeWorkout.totalVolumeKg, settings.unit)}{' '}
                 {settings.unit}
               </strong>
@@ -242,7 +242,7 @@ export function WorkoutPage() {
         {/* Rest Timer Bar */}
         {restRemaining !== null && (
           <div className="flex items-center justify-between bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs">
-            <div className="flex items-center gap-2 text-emerald-500 font-semibold">
+            <div className="flex items-center gap-2 text-emerald-500 font-semibold tabular-nums">
               <Timer className="w-4 h-4 animate-pulse" />
               <span>Istirahat: {formatDuration(restRemaining)}</span>
             </div>
@@ -432,7 +432,7 @@ export function WorkoutPage() {
                           })
                         }}
                         placeholder="0"
-                        className="col-span-3 h-9 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-center text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="col-span-3 h-9 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-center text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500"
                       />
 
                       <input
@@ -446,7 +446,7 @@ export function WorkoutPage() {
                           })
                         }}
                         placeholder="0"
-                        className="col-span-2 h-9 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-center text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        className="col-span-2 h-9 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-center text-sm font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500"
                       />
 
                       <input

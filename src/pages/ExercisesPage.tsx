@@ -119,7 +119,7 @@ export function ExercisesPage() {
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
               <span>Beban Maks (PR)</span>
             </div>
-            <div className="text-xl font-bold mt-1">
+            <div className="text-xl font-bold tabular-nums mt-1">
               {formatWeight(prs.maxWeightKg, settings.unit)} {settings.unit}
             </div>
           </div>
@@ -128,7 +128,7 @@ export function ExercisesPage() {
               <Trophy className="w-3.5 h-3.5 text-emerald-500" />
               <span>Estimasi 1RM</span>
             </div>
-            <div className="text-xl font-bold mt-1">
+            <div className="text-xl font-bold tabular-nums mt-1">
               {formatWeight(prs.max1RMKg, settings.unit)} {settings.unit}
             </div>
           </div>

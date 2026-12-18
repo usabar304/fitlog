@@ -360,7 +360,7 @@ export function NutritionPage() {
           <div className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-3">
             <div className="flex items-baseline justify-between">
               <div>
-                <span className="text-2xl font-bold text-emerald-500">
+                <span className="text-2xl font-bold tabular-nums text-emerald-500">
                   {Math.round(totals.calories)}
                 </span>
                 <span className="text-xs text-neutral-500">

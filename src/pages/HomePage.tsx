@@ -72,7 +72,7 @@ export function HomePage() {
             <Flame className="w-4 h-4 text-amber-500" />
             <span>{t('home_weekly_streak')}</span>
           </div>
-          <div className="text-2xl font-bold mt-1">
+          <div className="text-2xl font-bold tabular-nums mt-1">
             {weeklyStreak}{' '}
             <span className="text-xs font-normal text-neutral-500">
               {t('home_weeks')}
@@ -84,7 +84,7 @@ export function HomePage() {
           <div className="text-xs text-neutral-500">
             {t('home_remaining_cal')}
           </div>
-          <div className="text-2xl font-bold text-emerald-500 mt-1">
+          <div className="text-2xl font-bold tabular-nums text-emerald-500 mt-1">
             {remainingCal}{' '}
             <span className="text-xs font-normal text-neutral-500">kcal</span>
           </div>
