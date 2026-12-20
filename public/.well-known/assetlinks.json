@@ -1,8 +1,8 @@
 [{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.arfan.fitlog",
-    "sha256_cert_fingerprints": ["AA:BB:CC:..."]
-  }
-}]
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.fitlog_two_ecru.twa",
+        "sha256_cert_fingerprints": ["1C:CF:61:96:DD:78:A4:3E:7A:4F:AD:1A:ED:FC:3A:86:2C:53:E5:30:F3:5C:A8:60:82:7F:6E:3B:F8:16:C6:49"]
+      }
+    }]

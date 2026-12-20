@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Search, X, RefreshCw, Check } from 'lucide-react'
+import { Search, X, RefreshCw, Check, Plus, ArrowLeft } from 'lucide-react'
 import { useAppStore } from '../store/useAppStore'
-import type { Exercise, MuscleGroup } from '../types'
+import { createId, nowISO } from '../lib/db'
+import type { EquipmentType, Exercise, MuscleGroup } from '../types'
 
 interface ExercisePickerModalProps {
   isOpen: boolean
@@ -25,6 +26,26 @@ const MUSCLE_LABELS: Record<MuscleGroup, string> = {
   full_body: 'Seluruh Tubuh',
 }
 
+const PRIMARY_MUSCLE_OPTIONS: { value: MuscleGroup; label: string }[] = [
+  { value: 'chest', label: 'Chest' },
+  { value: 'back', label: 'Back' },
+  { value: 'quads', label: 'Legs' },
+  { value: 'shoulders', label: 'Shoulders' },
+  { value: 'biceps', label: 'Biceps' },
+  { value: 'triceps', label: 'Triceps' },
+  { value: 'core', label: 'Core' },
+  { value: 'full_body', label: 'Full Body' },
+]
+
+const EQUIPMENT_OPTIONS: { value: EquipmentType; label: string }[] = [
+  { value: 'bodyweight', label: 'Bodyweight' },
+  { value: 'dumbbell', label: 'Dumbbell' },
+  { value: 'barbell', label: 'Barbell' },
+  { value: 'cable', label: 'Cable' },
+  { value: 'machine', label: 'Machine' },
+  { value: 'other', label: 'Lainnya' },
+]
+
 export function ExercisePickerModal({
   isOpen,
   onClose,
@@ -35,10 +56,60 @@ export function ExercisePickerModal({
   const exercises = useAppStore((s) => s.exercises)
   const gymProfiles = useAppStore((s) => s.gymProfiles)
   const activeGymId = useAppStore((s) => s.settings.activeGymId)
+  const saveExercise = useAppStore((s) => s.saveExercise)
 
   const [query, setQuery] = useState('')
   const [muscleFilter, setMuscleFilter] = useState<string>('all')
   const [showAllEquipment, setShowAllEquipment] = useState(false)
+
+  // Custom Exercise form state
+  const [isCreating, setIsCreating] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [newMuscle, setNewMuscle] = useState<MuscleGroup>('chest')
+  const [newSecondary, setNewSecondary] = useState<MuscleGroup | ''>('')
+  const [newEquipment, setNewEquipment] = useState<EquipmentType>('dumbbell')
+  const [saving, setSaving] = useState(false)
+
+  const resetCreateForm = () => {
+    setNewName('')
+    setNewMuscle('chest')
+    setNewSecondary('')
+    setNewEquipment('dumbbell')
+    setIsCreating(false)
+  }
+
+  const handleClose = () => {
+    resetCreateForm()
+    onClose()
+  }
+
+  const handleCreateSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const trimmed = newName.trim()
+    if (!trimmed || saving) return
+    setSaving(true)
+    try {
+      const ts = nowISO()
+      const newEx: Exercise = {
+        id: `ex-custom-${createId()}`,
+        user_id: null,
+        created_at: ts,
+        updated_at: ts,
+        deleted_at: null,
+        name: trimmed,
+        muscleGroup: newMuscle,
+        secondaryMuscles: newSecondary && newSecondary !== newMuscle ? [newSecondary] : [],
+        equipment: [newEquipment],
+        isCustom: true,
+      }
+      await saveExercise(newEx)
+      onSelect(newEx.id)
+      resetCreateForm()
+      onClose()
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const activeGym = useMemo(
     () => gymProfiles.find((g) => g.id === activeGymId) ?? null,
@@ -90,10 +161,24 @@ export function ExercisePickerModal({
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-xs">
       <div className="w-full max-w-lg bg-white dark:bg-neutral-900 rounded-t-2xl sm:rounded-2xl border border-neutral-200 dark:border-neutral-800 max-h-[88vh] flex flex-col">
         <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 dark:border-neutral-800">
-          <h2 className="text-base font-semibold">{title}</h2>
+          <div className="flex items-center gap-2">
+            {isCreating && (
+              <button
+                type="button"
+                onClick={() => setIsCreating(false)}
+                className="p-2 -ml-2 rounded-lg text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 min-w-[44px] min-h-[44px] flex items-center justify-center"
+                aria-label="Kembali"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+            )}
+            <h2 className="text-base font-semibold">
+              {isCreating ? 'Tambah Gerakan Baru' : title}
+            </h2>
+          </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             className="p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 min-w-[44px] min-h-[44px] flex items-center justify-center"
             aria-label="Tutup"
           >
@@ -101,16 +186,117 @@ export function ExercisePickerModal({
           </button>
         </div>
 
+        {isCreating ? (
+          <form onSubmit={handleCreateSubmit} className="p-4 space-y-4 overflow-y-auto flex-1">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-neutral-500">
+                Nama Gerakan *
+              </label>
+              <input
+                type="text"
+                required
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Contoh: Bulgarian Split Squat"
+                className="w-full px-3 py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-neutral-500">
+                Kelompok Otot Utama *
+              </label>
+              <div className="grid grid-cols-4 gap-2">
+                {PRIMARY_MUSCLE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setNewMuscle(opt.value)}
+                    className={`px-2 py-2.5 rounded-xl text-xs font-semibold border transition-colors min-h-[44px] ${
+                      newMuscle === opt.value
+                        ? 'bg-emerald-500/15 border-emerald-500 text-emerald-500'
+                        : 'bg-neutral-100 dark:bg-neutral-800 border-transparent text-neutral-600 dark:text-neutral-300'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-neutral-500">
+                Kelompok Otot Sekunder (opsional)
+              </label>
+              <select
+                value={newSecondary}
+                onChange={(e) => setNewSecondary(e.target.value as MuscleGroup | '')}
+                className="w-full px-3 py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
+              >
+                <option value="">Tidak ada</option>
+                {PRIMARY_MUSCLE_OPTIONS.filter((o) => o.value !== newMuscle).map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-neutral-500">
+                Peralatan *
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {EQUIPMENT_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setNewEquipment(opt.value)}
+                    className={`px-2 py-2.5 rounded-xl text-xs font-semibold border transition-colors min-h-[44px] ${
+                      newEquipment === opt.value
+                        ? 'bg-emerald-500/15 border-emerald-500 text-emerald-500'
+                        : 'bg-neutral-100 dark:bg-neutral-800 border-transparent text-neutral-600 dark:text-neutral-300'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={!newName.trim() || saving}
+              className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-neutral-950 font-bold text-sm min-h-[48px] transition-colors"
+            >
+              {saving ? 'Menyimpan...' : 'Simpan & Tambahkan ke Sesi'}
+            </button>
+          </form>
+        ) : (
+          <>
         <div className="p-4 space-y-3 border-b border-neutral-200 dark:border-neutral-800">
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari nama latihan..."
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-            />
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Cari nama latihan..."
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setNewName(query.trim())
+                setIsCreating(true)
+              }}
+              className="shrink-0 px-3 py-2.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5 hover:bg-emerald-500/25 min-h-[44px]"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Baru</span>
+            </button>
           </div>
 
           <div className="flex items-center justify-between gap-2">
@@ -205,6 +391,8 @@ export function ExercisePickerModal({
             })
           )}
         </div>
+          </>
+        )}
       </div>
     </div>
   )

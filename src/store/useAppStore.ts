@@ -17,6 +17,7 @@ import {
 } from '../lib/math'
 import { seedInitialData } from '../lib/seed'
 import { seedInitialFoods } from '../lib/seedFoods'
+import type { CuttingPresetDay } from '../lib/cuttingPresets'
 import { supabase } from '../lib/supabase'
 import {
   getLastSyncAt,
@@ -125,6 +126,7 @@ interface AppState {
 
   // Active Workout
   startWorkout: (routine?: Routine | null) => Promise<void>
+  startPresetWorkout: (preset: CuttingPresetDay) => Promise<void>
   updateActiveWorkoutMeta: (patch: Partial<Pick<WorkoutSession, 'name' | 'notes' | 'gymProfileId'>>) => Promise<void>
   addExerciseToWorkout: (exerciseId: string) => Promise<void>
   replaceExerciseInWorkout: (workoutExerciseId: string, newExerciseId: string) => Promise<void>
@@ -483,6 +485,46 @@ export const useAppStore = create<AppState>((set, get) => ({
       deleted_at: null,
       name: routine ? routine.name : 'Workout Bebas',
       routineId: routine ? routine.id : null,
+      gymProfileId: settings.activeGymId,
+      startedAt: ts,
+      endedAt: null,
+      status: 'active',
+      exercises: workoutExercises,
+      totalVolumeKg: 0,
+    }
+
+    const saved = await upsertEntity('workoutSessions', session)
+    set({ activeWorkout: saved })
+  },
+
+  startPresetWorkout: async (preset) => {
+    const { settings } = get()
+    const ts = nowISO()
+
+    const workoutExercises: WorkoutExercise[] = preset.exercises.map((pe) => ({
+      id: createId(),
+      exerciseId: pe.exerciseId,
+      restSeconds: settings.defaultRestSeconds,
+      notes: pe.isDuration ? 'Target dalam detik' : undefined,
+      sets: Array.from({ length: pe.sets }, (_, idx) => ({
+        id: createId(),
+        setNumber: idx + 1,
+        type: 'normal' as SetType,
+        weight: pe.weightKg,
+        reps: pe.reps,
+        rpe: null,
+        completed: false,
+      })),
+    }))
+
+    const session: WorkoutSession = {
+      id: createId(),
+      user_id: null,
+      created_at: ts,
+      updated_at: ts,
+      deleted_at: null,
+      name: preset.title,
+      routineId: null,
       gymProfileId: settings.activeGymId,
       startedAt: ts,
       endedAt: null,

@@ -24,6 +24,7 @@ import {
 } from '../lib/math'
 import { ExercisePickerModal } from '../components/ExercisePickerModal'
 import { PlateCalculatorModal } from '../components/PlateCalculatorModal'
+import { CUTTING_PRESET_5_DAYS } from '../lib/cuttingPresets'
 import type { SetType } from '../types'
 
 const SET_TYPE_BADGE: Record<SetType, { label: string; cls: string }> = {
@@ -45,6 +46,7 @@ export function WorkoutPage() {
     settings,
     setActiveGymId,
     startWorkout,
+    startPresetWorkout,
     updateActiveWorkoutMeta,
     addExerciseToWorkout,
     replaceExerciseInWorkout,
@@ -131,6 +133,42 @@ export function WorkoutPage() {
           <Play className="w-5 h-5 fill-current" />
           <span>Mulai Workout Kosong</span>
         </button>
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-neutral-500 uppercase tracking-wider">
+              Jadwal Cutting 5 Hari (Home Gym)
+            </h2>
+            <span className="text-[11px] font-medium text-emerald-500">
+              Preset
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {CUTTING_PRESET_5_DAYS.map((preset) => (
+              <div
+                key={preset.id}
+                className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-sm truncate">
+                    {preset.title}
+                  </h3>
+                  <p className="text-xs text-neutral-500 truncate mt-0.5">
+                    {preset.subtitle}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => startPresetWorkout(preset)}
+                  className="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold text-xs hover:bg-emerald-500/25 min-h-[44px]"
+                >
+                  Muat
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">

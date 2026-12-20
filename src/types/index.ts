@@ -25,6 +25,7 @@ export type EquipmentType =
   | 'bands'
   | 'ez_bar'
   | 'smith_machine'
+  | 'other'
 
 export interface GymProfile extends BaseEntity {
   name: string
