@@ -28,10 +28,28 @@ export function MuscleHeatmap() {
           (st) => st.completed && st.type !== 'warmup'
         ).length
         if (completedCount === 0) continue
-        map.set(
-          info.muscleGroup,
-          (map.get(info.muscleGroup) ?? 0) + completedCount
-        )
+        if (info.muscleGroup === 'full_body') {
+          const allMuscles: MuscleGroup[] = [
+            'chest',
+            'back',
+            'shoulders',
+            'biceps',
+            'triceps',
+            'quads',
+            'hamstrings',
+            'glutes',
+            'calves',
+            'core',
+          ]
+          for (const m of allMuscles) {
+            map.set(m, (map.get(m) ?? 0) + completedCount)
+          }
+        } else {
+          map.set(
+            info.muscleGroup,
+            (map.get(info.muscleGroup) ?? 0) + completedCount
+          )
+        }
       }
     }
     return map

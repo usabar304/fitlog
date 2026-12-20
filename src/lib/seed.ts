@@ -20,6 +20,7 @@ const SEED_EXERCISES: SeedExerciseDef[] = [
   { id: 'ex-push-up', name: 'Push-Up', muscleGroup: 'chest', secondaryMuscles: ['triceps', 'shoulders', 'core'], equipment: ['bodyweight'], substitutes: ['ex-db-bench-press'] },
   { id: 'ex-chest-press-machine', name: 'Chest Press Machine', muscleGroup: 'chest', secondaryMuscles: ['triceps', 'shoulders'], equipment: ['machine'], substitutes: ['ex-db-bench-press', 'ex-bench-press'] },
   { id: 'ex-incline-bb-press', name: 'Incline Barbell Press', muscleGroup: 'chest', secondaryMuscles: ['shoulders', 'triceps'], equipment: ['barbell', 'bench', 'rack'], substitutes: ['ex-incline-db-press'] },
+  { id: 'ex-db-floor-press', name: 'DB Chest Press Lantai', muscleGroup: 'chest', secondaryMuscles: ['triceps'], equipment: ['dumbbell'], substitutes: ['ex-db-bench-press', 'ex-push-up'] },
 
   // Back (7)
   { id: 'ex-deadlift', name: 'Conventional Deadlift', muscleGroup: 'back', secondaryMuscles: ['hamstrings', 'glutes', 'core'], equipment: ['barbell'], substitutes: ['ex-rdl', 'ex-db-rdl'] },
@@ -29,6 +30,9 @@ const SEED_EXERCISES: SeedExerciseDef[] = [
   { id: 'ex-db-row', name: 'One-Arm Dumbbell Row', muscleGroup: 'back', secondaryMuscles: ['biceps'], equipment: ['dumbbell', 'bench'], substitutes: ['ex-bb-row', 'ex-seated-cable-row'] },
   { id: 'ex-seated-cable-row', name: 'Seated Cable Row', muscleGroup: 'back', secondaryMuscles: ['biceps'], equipment: ['cable'], substitutes: ['ex-db-row', 'ex-bb-row'] },
   { id: 'ex-face-pull', name: 'Face Pull', muscleGroup: 'back', secondaryMuscles: ['shoulders'], equipment: ['cable'], substitutes: ['ex-db-rear-delt-fly'] },
+  { id: 'ex-db-bent-over-row', name: 'Dumbbell Bent Over Row', muscleGroup: 'back', secondaryMuscles: ['biceps'], equipment: ['dumbbell'], substitutes: ['ex-bb-row', 'ex-db-row'] },
+  { id: 'ex-superman', name: 'Superman', muscleGroup: 'back', secondaryMuscles: [], equipment: ['bodyweight'], substitutes: ['ex-db-rdl'] },
+  { id: 'ex-renegade-row', name: 'Renegade Row', muscleGroup: 'back', secondaryMuscles: ['core'], equipment: ['dumbbell'], substitutes: ['ex-db-row', 'ex-plank'] },
 
   // Shoulders (6)
   { id: 'ex-ohp', name: 'Barbell Overhead Press', muscleGroup: 'shoulders', secondaryMuscles: ['triceps', 'core'], equipment: ['barbell', 'rack'], substitutes: ['ex-db-shoulder-press'] },
@@ -37,6 +41,8 @@ const SEED_EXERCISES: SeedExerciseDef[] = [
   { id: 'ex-cable-lateral-raise', name: 'Cable Lateral Raise', muscleGroup: 'shoulders', secondaryMuscles: [], equipment: ['cable'], substitutes: ['ex-lateral-raise'] },
   { id: 'ex-db-rear-delt-fly', name: 'Dumbbell Rear Delt Fly', muscleGroup: 'shoulders', secondaryMuscles: ['back'], equipment: ['dumbbell'], substitutes: ['ex-face-pull'] },
   { id: 'ex-pike-push-up', name: 'Pike Push-Up', muscleGroup: 'shoulders', secondaryMuscles: ['triceps'], equipment: ['bodyweight'], substitutes: ['ex-db-shoulder-press'] },
+  { id: 'ex-db-front-raise', name: 'Dumbbell Front Raise', muscleGroup: 'shoulders', secondaryMuscles: [], equipment: ['dumbbell'], substitutes: ['ex-lateral-raise'] },
+  { id: 'ex-db-shrug', name: 'Dumbbell Shrug', muscleGroup: 'shoulders', secondaryMuscles: ['back'], equipment: ['dumbbell'], substitutes: [] },
 
   // Biceps (4)
   { id: 'ex-bb-curl', name: 'Barbell Bicep Curl', muscleGroup: 'biceps', secondaryMuscles: [], equipment: ['barbell'], substitutes: ['ex-db-curl', 'ex-ez-curl'] },
@@ -50,6 +56,7 @@ const SEED_EXERCISES: SeedExerciseDef[] = [
   { id: 'ex-db-overhead-ext', name: 'Dumbbell Overhead Tricep Extension', muscleGroup: 'triceps', secondaryMuscles: [], equipment: ['dumbbell'], substitutes: ['ex-tricep-pushdown'] },
   { id: 'ex-skull-crusher', name: 'EZ-Bar Skull Crusher', muscleGroup: 'triceps', secondaryMuscles: [], equipment: ['ez_bar', 'bench'], substitutes: ['ex-db-overhead-ext'] },
   { id: 'ex-close-grip-pushup', name: 'Close-Grip Push-Up', muscleGroup: 'triceps', secondaryMuscles: ['chest'], equipment: ['bodyweight'], substitutes: ['ex-tricep-pushdown'] },
+  { id: 'ex-db-tricep-kickback', name: 'Dumbbell Tricep Kickback', muscleGroup: 'triceps', secondaryMuscles: [], equipment: ['dumbbell'], substitutes: ['ex-db-overhead-ext'] },
 
   // Quads (5)
   { id: 'ex-squat', name: 'Barbell Back Squat', muscleGroup: 'quads', secondaryMuscles: ['glutes', 'core'], equipment: ['barbell', 'rack'], substitutes: ['ex-goblet-squat', 'ex-leg-press'] },
@@ -61,7 +68,8 @@ const SEED_EXERCISES: SeedExerciseDef[] = [
 
   // Hamstrings & Glutes (5)
   { id: 'ex-rdl', name: 'Barbell Romanian Deadlift', muscleGroup: 'hamstrings', secondaryMuscles: ['glutes', 'back'], equipment: ['barbell'], substitutes: ['ex-db-rdl', 'ex-leg-curl'] },
-  { id: 'ex-db-rdl', name: 'Dumbbell Romanian Deadlift', muscleGroup: 'hamstrings', secondaryMuscles: ['glutes'], equipment: ['dumbbell'], substitutes: ['ex-rdl', 'ex-leg-curl'] },
+  { id: 'ex-db-rdl', name: 'Dumbbell Romanian Deadlift', muscleGroup: 'hamstrings', secondaryMuscles: ['glutes', 'back'], equipment: ['dumbbell'], substitutes: ['ex-rdl', 'ex-leg-curl'] },
+  { id: 'ex-db-deadlift', name: 'DB Deadlift', muscleGroup: 'hamstrings', secondaryMuscles: ['glutes', 'quads', 'back'], equipment: ['dumbbell'], substitutes: ['ex-db-rdl', 'ex-deadlift'] },
   { id: 'ex-leg-curl', name: 'Lying Leg Curl', muscleGroup: 'hamstrings', secondaryMuscles: [], equipment: ['machine'], substitutes: ['ex-db-rdl'] },
   { id: 'ex-hip-thrust', name: 'Barbell Hip Thrust', muscleGroup: 'glutes', secondaryMuscles: ['hamstrings'], equipment: ['barbell', 'bench'], substitutes: ['ex-glute-bridge'] },
   { id: 'ex-glute-bridge', name: 'Bodyweight Glute Bridge', muscleGroup: 'glutes', secondaryMuscles: ['hamstrings'], equipment: ['bodyweight'], substitutes: ['ex-hip-thrust'] },
@@ -72,14 +80,43 @@ const SEED_EXERCISES: SeedExerciseDef[] = [
   { id: 'ex-db-calf-raise', name: 'Dumbbell Calf Raise', muscleGroup: 'calves', secondaryMuscles: [], equipment: ['dumbbell'], substitutes: ['ex-calf-raise'] },
   { id: 'ex-plank', name: 'Plank', muscleGroup: 'core', secondaryMuscles: [], equipment: ['bodyweight'], substitutes: ['ex-crunch'] },
   { id: 'ex-crunch', name: 'Cable / Bodyweight Crunch', muscleGroup: 'core', secondaryMuscles: [], equipment: ['bodyweight'], substitutes: ['ex-plank'] },
+  { id: 'ex-russian-twist', name: 'Russian Twist', muscleGroup: 'core', secondaryMuscles: [], equipment: ['bodyweight', 'dumbbell'], substitutes: ['ex-plank', 'ex-crunch'] },
+
+  // Full Body (2)
+  { id: 'ex-burpees', name: 'Burpees', muscleGroup: 'full_body', secondaryMuscles: [], equipment: ['bodyweight'], substitutes: ['ex-db-thruster'] },
+  { id: 'ex-db-thruster', name: 'DB Thruster', muscleGroup: 'full_body', secondaryMuscles: [], equipment: ['dumbbell'], substitutes: ['ex-burpees', 'ex-goblet-squat'] },
 ]
 
 export async function seedInitialData(): Promise<void> {
   const db = await getDB()
-  const existingExercises = await db.count('exercises')
-  if (existingExercises > 0) return
-
   const ts = nowISO()
+
+  // Ensure any newly added seed exercises exist even for returning users
+  const existingExerciseIds = new Set(await db.getAllKeys('exercises'))
+  if (existingExerciseIds.size > 0) {
+    const missing = SEED_EXERCISES.filter((def) => !existingExerciseIds.has(def.id))
+    if (missing.length > 0) {
+      const exTx = db.transaction('exercises', 'readwrite')
+      for (const def of missing) {
+        const ex: Exercise = {
+          id: def.id,
+          user_id: null,
+          created_at: ts,
+          updated_at: ts,
+          deleted_at: null,
+          name: def.name,
+          muscleGroup: def.muscleGroup,
+          secondaryMuscles: def.secondaryMuscles,
+          equipment: def.equipment,
+          isCustom: false,
+          substitutes: def.substitutes ?? [],
+        }
+        await exTx.store.put(ex)
+      }
+      await exTx.done
+    }
+    return
+  }
 
   // 1. Seed Gym Profiles
   const homeGym: GymProfile = {
