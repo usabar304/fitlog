@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Next.js build
+/.next/
+/out/
+
+# Environment variables (WAJIB!)
+.env
+.env.local
+.env*.local
