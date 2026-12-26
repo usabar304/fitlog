@@ -199,7 +199,17 @@ export async function pushOutbox(userId: string): Promise<void> {
       new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
   )
 
+  const REMOTE_SYNC_ENTITIES = new Set<SyncEntityName>([
+    'gymProfiles',
+    'exercises',
+    'routines',
+    'workoutSessions',
+  ])
+
   for (const item of items) {
+    if (!REMOTE_SYNC_ENTITIES.has(item.entity)) {
+      continue
+    }
     const table = TABLE_MAP[item.entity]
     const row = toRemoteRow(item.entity, item.payload, userId)
     const { error } = await supabase

@@ -1,184 +1,159 @@
 import { useMemo, useState } from 'react'
-import { Calendar, Trash2, MapPin, Edit3, X } from 'lucide-react'
+import { Calendar, ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
 import { useAppStore } from '../store/useAppStore'
-import { formatWeight } from '../lib/math'
-import type { WorkoutSession } from '../types'
+import type { MealLog, MealType } from '../types'
+
+const MEAL_LABEL: Record<MealType, string> = {
+  breakfast: 'Sarapan',
+  lunch: 'Makan Siang',
+  dinner: 'Makan Malam',
+  snack: 'Camilan',
+}
+
+interface DailySummary {
+  date: string
+  calories: number
+  protein: number
+  items: MealLog[]
+}
 
 export function HistoryPage() {
-  const {
-    sessions,
-    gymProfiles,
-    exercises,
-    settings,
-    deleteSession,
-    updateCompletedSession,
-  } = useAppStore()
+  const { mealLogs, nutritionGoal, deleteMealLog } = useAppStore()
+  const [expandedDate, setExpandedDate] = useState<string | null>(null)
 
-  const [gymFilter, setGymFilter] = useState<string>('all')
-  const [editingSession, setEditingSession] = useState<WorkoutSession | null>(
-    null
-  )
+  const targetCal = nutritionGoal?.targetCalories ?? 2000
+  const targetProtein = nutritionGoal?.targetProtein ?? 140
 
-  const exerciseMap = useMemo(() => {
-    const m = new Map<string, string>()
-    for (const e of exercises) m.set(e.id, e.name)
-    return m
-  }, [exercises])
+  const dailySummaries = useMemo<DailySummary[]>(() => {
+    const grouped = new Map<string, MealLog[]>()
+    for (const log of mealLogs) {
+      const list = grouped.get(log.date) ?? []
+      list.push(log)
+      grouped.set(log.date, list)
+    }
 
-  const gymMap = useMemo(() => {
-    const m = new Map<string, string>()
-    for (const g of gymProfiles) m.set(g.id, g.name)
-    return m
-  }, [gymProfiles])
-
-  const filtered = useMemo(() => {
-    if (gymFilter === 'all') return sessions
-    return sessions.filter((s) => s.gymProfileId === gymFilter)
-  }, [sessions, gymFilter])
+    return Array.from(grouped.entries())
+      .map(([date, items]) => ({
+        date,
+        calories: Math.round(items.reduce((s, i) => s + i.calories, 0)),
+        protein: Math.round(items.reduce((s, i) => s + i.protein, 0)),
+        items,
+      }))
+      .sort((a, b) => b.date.localeCompare(a.date))
+  }, [mealLogs])
 
   return (
     <div className="space-y-4 pb-24">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-bold">Riwayat Workout</h1>
-        <select
-          value={gymFilter}
-          onChange={(e) => setGymFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-medium min-h-[40px]"
-          aria-label="Filter per gym"
-        >
-          <option value="all">Semua Gym</option>
-          {gymProfiles.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-        </select>
+      <div>
+        <h1 className="text-xl font-bold">Riwayat Kalori &amp; Protein</h1>
+        <p className="text-xs text-neutral-500">
+          Target harian: {targetCal} kkal · Protein {targetProtein}g
+        </p>
       </div>
 
-      {editingSession && (
-        <div className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-emerald-500/50 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-sm">Edit Sesi</h2>
-            <button
-              type="button"
-              onClick={() => setEditingSession(null)}
-              className="p-1 text-neutral-400"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <input
-            type="text"
-            value={editingSession.name}
-            onChange={(e) =>
-              setEditingSession({ ...editingSession, name: e.target.value })
-            }
-            className="w-full px-3 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm"
-          />
-          <textarea
-            value={editingSession.notes ?? ''}
-            onChange={(e) =>
-              setEditingSession({ ...editingSession, notes: e.target.value })
-            }
-            placeholder="Catatan sesi..."
-            rows={2}
-            className="w-full px-3 py-2 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-sm"
-          />
-          <button
-            type="button"
-            onClick={async () => {
-              await updateCompletedSession(editingSession)
-              setEditingSession(null)
-            }}
-            className="w-full py-2.5 rounded-xl bg-emerald-500 text-neutral-950 font-semibold text-sm"
-          >
-            Simpan Perubahan
-          </button>
-        </div>
-      )}
-
-      {filtered.length === 0 ? (
-        <div className="text-center py-12 text-sm text-neutral-500">
-          Belum ada riwayat workout. Mulai latihan pertamamu!
+      {dailySummaries.length === 0 ? (
+        <div className="p-8 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-center text-sm text-neutral-500">
+          Belum ada riwayat makanan. Mulai scan foto atau catat makanan pertamamu!
         </div>
       ) : (
         <div className="space-y-3">
-          {filtered.map((s) => {
-            const gymName = s.gymProfileId ? gymMap.get(s.gymProfileId) : null
+          {dailySummaries.map((day) => {
+            const isExpanded = expandedDate === day.date
+            const calPct = Math.min(100, (day.calories / Math.max(1, targetCal)) * 100)
+            const protPct = Math.min(100, (day.protein / Math.max(1, targetProtein)) * 100)
+            const overCal = day.calories > targetCal
+
             return (
               <div
-                key={s.id}
-                className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-2.5"
+                key={day.date}
+                className="rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 overflow-hidden"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-semibold">{s.name}</h3>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-500 mt-0.5">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3" />
-                        {new Date(s.startedAt).toLocaleDateString('id-ID', {
+                <button
+                  type="button"
+                  onClick={() => setExpandedDate(isExpanded ? null : day.date)}
+                  className="w-full p-4 text-left space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-emerald-500" />
+                      <span className="font-semibold text-sm">
+                        {new Date(`${day.date}T00:00:00`).toLocaleDateString('id-ID', {
+                          weekday: 'short',
                           day: '2-digit',
                           month: 'short',
                           year: 'numeric',
                         })}
                       </span>
-                      {gymName && (
-                        <span className="flex items-center gap-1 text-emerald-500">
-                          <MapPin className="w-3 h-3" />
-                          {gymName}
-                        </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-neutral-500">
+                      <span>{day.items.length} item</span>
+                      {isExpanded ? (
+                        <ChevronUp className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
                       )}
-                      <span>
-                        Volume: {formatWeight(s.totalVolumeKg, settings.unit)}{' '}
-                        {settings.unit}
-                      </span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setEditingSession(s)}
-                      className="p-2 rounded-lg text-neutral-400 hover:text-emerald-500"
-                      aria-label="Edit sesi"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (confirm(`Hapus riwayat "${s.name}"?`)) {
-                          deleteSession(s.id)
-                        }
-                      }}
-                      className="p-2 rounded-lg text-neutral-400 hover:text-red-500"
-                      aria-label="Hapus sesi"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
 
-                <div className="text-xs text-neutral-500 space-y-1 pt-1 border-t border-neutral-100 dark:border-neutral-800">
-                  {s.exercises.map((ex) => {
-                    const completedSets = ex.sets.filter((st) => st.completed)
-                    return (
-                      <div key={ex.id} className="flex justify-between">
-                        <span className="truncate pr-2">
-                          {completedSets.length}×{' '}
-                          {exerciseMap.get(ex.exerciseId) ?? 'Latihan'}
-                        </span>
-                        <span className="shrink-0 font-mono tabular-nums">
-                          {completedSets.length > 0
-                            ? `${formatWeight(
-                                Math.max(...completedSets.map((c) => c.weight)),
-                                settings.unit
-                              )} ${settings.unit}`
-                            : '-'}
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="space-y-1">
+                      <div className="flex justify-between tabular-nums">
+                        <span className="text-neutral-500">Kalori</span>
+                        <span className={`font-semibold ${overCal ? 'text-rose-500' : 'text-emerald-500'}`}>
+                          {day.calories} / {targetCal}
                         </span>
                       </div>
-                    )
-                  })}
-                </div>
+                      <div className="h-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
+                        <div
+                          className={`h-full ${overCal ? 'bg-rose-500' : 'bg-emerald-500'}`}
+                          style={{ width: `${calPct}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex justify-between tabular-nums">
+                        <span className="text-neutral-500">Protein</span>
+                        <span className="font-semibold text-blue-400">
+                          {day.protein} / {targetProtein}g
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-neutral-100 dark:bg-neutral-800 overflow-hidden">
+                        <div
+                          className="h-full bg-blue-500"
+                          style={{ width: `${protPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </button>
+
+                {isExpanded && (
+                  <div className="px-4 pb-3 pt-1 border-t border-neutral-100 dark:border-neutral-800 divide-y divide-neutral-100 dark:divide-neutral-800/80">
+                    {day.items.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-2 py-2.5 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-medium truncate">{item.foodName}</div>
+                          <div className="text-[11px] text-neutral-500 tabular-nums">
+                            {MEAL_LABEL[item.mealType]} · {Math.round(item.calories)} kkal · P{' '}
+                            {Math.round(item.protein * 10) / 10}g
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void deleteMealLog(item.id)}
+                          className="p-1.5 text-neutral-400 hover:text-rose-500 shrink-0"
+                          aria-label={`Hapus ${item.foodName}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )
           })}

@@ -1,0 +1,23 @@
+[33mcommit bcafecfd6870c55a69dda6db711e688973fcf60f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: Arfan <usabar304@gmail.com>
+Date:   Sat Dec 26 11:17:49 2026 +0700
+
+    feat: dedicated calorie tracker with AI food photo scanner
+
+ .env.example                   |   6 [32m+[m
+ api/scan-food.ts               |  57 [32m++++++[m
+ index.html                     |   2 [32m+[m[31m-[m
+ server/scanFood.ts             | 180 [32m++++++++++++++++++[m
+ src/App.tsx                    |  32 [32m+[m[31m---[m
+ src/components/BottomNav.tsx   |  21 [32m+[m[31m--[m
+ src/components/FoodScanner.tsx | 412 [32m+++++++++++++++++++++++++++++++++++++++++[m
+ src/index.css                  |  10 [31m-[m
+ src/lib/i18n.ts                |  34 [32m++[m[31m--[m
+ src/lib/imageCompress.ts       |  37 [32m++++[m
+ src/lib/sync.ts                |  10 [32m+[m
+ src/pages/HistoryPage.tsx      | 277 [32m+++++++++++++[m[31m--------------[m
+ src/pages/HomePage.tsx         | 282 [32m+++++++++++++++++[m[31m-----------[m
+ src/pages/NutritionPage.tsx    |   3 [32m+[m
+ src/pages/SettingsPage.tsx     | 391 [32m++++++++++++++++[m[31m----------------------[m
+ vite.config.ts                 | 161 [32m+++++++++++[m[31m-----[m
+ 16 files changed, 1313 insertions(+), 602 deletions(-)

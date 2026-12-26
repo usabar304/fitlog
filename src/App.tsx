@@ -1,19 +1,13 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useAppStore } from './store/useAppStore'
 import { BottomNav } from './components/BottomNav'
 import { SyncStatusBadge } from './components/SyncStatusBadge'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { HomePage } from './pages/HomePage'
 
-const WorkoutPage = lazy(() =>
-  import('./pages/WorkoutPage').then((m) => ({ default: m.WorkoutPage }))
-)
-const RoutinesPage = lazy(() =>
-  import('./pages/RoutinesPage').then((m) => ({ default: m.RoutinesPage }))
-)
-const ExercisesPage = lazy(() =>
-  import('./pages/ExercisesPage').then((m) => ({ default: m.ExercisesPage }))
+const NutritionPage = lazy(() =>
+  import('./pages/NutritionPage').then((m) => ({ default: m.NutritionPage }))
 )
 const HistoryPage = lazy(() =>
   import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage }))
@@ -21,19 +15,8 @@ const HistoryPage = lazy(() =>
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
 )
-const GymProfilesPage = lazy(() =>
-  import('./pages/GymProfilesPage').then((m) => ({
-    default: m.GymProfilesPage,
-  }))
-)
 const AccountPage = lazy(() =>
   import('./pages/AccountPage').then((m) => ({ default: m.AccountPage }))
-)
-const NutritionPage = lazy(() =>
-  import('./pages/NutritionPage').then((m) => ({ default: m.NutritionPage }))
-)
-const BodyPage = lazy(() =>
-  import('./pages/BodyPage').then((m) => ({ default: m.BodyPage }))
 )
 
 export function App() {
@@ -78,15 +61,12 @@ export function App() {
             >
               <Routes>
                 <Route path="/" element={<HomePage />} />
-                <Route path="/workout" element={<WorkoutPage />} />
-                <Route path="/routines" element={<RoutinesPage />} />
-                <Route path="/exercises" element={<ExercisesPage />} />
+                <Route path="/nutrition" element={<NutritionPage />} />
+                <Route path="/catat" element={<Navigate to="/nutrition" replace />} />
                 <Route path="/history" element={<HistoryPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
-                <Route path="/gyms" element={<GymProfilesPage />} />
                 <Route path="/account" element={<AccountPage />} />
-                <Route path="/nutrition" element={<NutritionPage />} />
-                <Route path="/body" element={<BodyPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
           </main>
